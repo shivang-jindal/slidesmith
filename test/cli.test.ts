@@ -55,6 +55,14 @@ test("--version prints the version from package.json", async () => {
   assert.equal(VERSION, pkg.version);
 });
 
+test("an option value is not taken from the next option", async () => {
+  const io = fakeIO();
+  io.files.set("talk.md", "# Talk\n");
+  assert.equal(await runCli(["build", "talk.md", "--out", "--watch"], io), 2);
+  assert.match(io.err.join(""), /--out needs a value/);
+  assert.equal(io.files.has("--watch"), false);
+});
+
 test("an unknown command is a usage error", async () => {
   const io = fakeIO();
   assert.equal(await runCli(["frobnicate"], io), 2);

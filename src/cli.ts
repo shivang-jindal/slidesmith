@@ -132,7 +132,10 @@ function parseBuildArgs(args: string[]): Parsed<BuildArgs> {
       let value = inline;
       if (value === null) {
         value = args[i] ?? null;
-        if (value === null) return { ok: false, error: `${flag} needs a value` };
+        // A following option is a forgotten value, not a value ("--out --watch").
+        if (value === null || (value.startsWith("--") && value !== "--")) {
+          return { ok: false, error: `${flag} needs a value` };
+        }
         i++;
       }
       if (value.trim() === "") return { ok: false, error: `${flag} needs a value` };
@@ -156,7 +159,9 @@ function parseBuildArgs(args: string[]): Parsed<BuildArgs> {
 
     if (arg === "-o") {
       const value = args[i] ?? null;
-      if (value === null || value.trim() === "") return { ok: false, error: "-o needs a value" };
+      if (value === null || value.trim() === "" || (value.startsWith("--") && value !== "--")) {
+        return { ok: false, error: "-o needs a value" };
+      }
       i++;
       out = value;
       continue;
