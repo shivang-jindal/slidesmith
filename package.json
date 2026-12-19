@@ -1,0 +1,32 @@
+{
+  "name": "slidesmith",
+  "version": "0.1.0",
+  "description": "Markdown to a single self-contained HTML slide deck. An open-source, no-runtime-dependency alternative to Beautiful.ai and Canva Pro for slides.",
+  "license": "MIT",
+  "author": "Shivang Jindal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shivang-jindal/slidesmith.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "slidesmith": "src/cli.ts"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node src/cli.ts",
+    "test": "node --test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.6.0"
+  }
+}
