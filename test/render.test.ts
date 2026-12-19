@@ -84,6 +84,19 @@ test("the navigation script wires every documented key", () => {
   }
 });
 
+test("the navigation script advances on click and swipe", () => {
+  for (const snippet of [
+    'addEventListener("click"',
+    'closest("a, button, .notes-panel")',
+    'addEventListener("touchstart"',
+    'addEventListener("touchend"',
+    "next()",
+    "prev()",
+  ]) {
+    assert.ok(NAV_SCRIPT.includes(snippet), `script contains ${snippet}`);
+  }
+});
+
 test("the deck ships a progress bar, slide counter and deep links", () => {
   const html = render("# One\n---\n# Two");
   assert.match(html, /class="progress"/);

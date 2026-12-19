@@ -120,6 +120,8 @@ The layout of a slide is inferred, in this priority order:
 | --- | --- |
 | `→`, `↓`, `Space`, `PageDown`, `Enter` | next slide |
 | `←`, `↑`, `PageUp`, `Backspace` | previous slide |
+| click / tap | next slide |
+| swipe left / right | next / previous slide |
 | `Home` / `End` | first / last slide |
 | `F` | toggle fullscreen |
 | `N` | toggle speaker notes |
@@ -150,7 +152,6 @@ Every piece of text from a deck is HTML-escaped. A deck containing `<script>aler
 
 ## Limits
 
-- Keyboard navigation only; no touch gestures or click-to-advance.
 - Nested lists are flattened to one level.
 - Images must be on their own line; inline images render as their alt text.
 - Only the first `:::` on a slide splits columns.

@@ -97,6 +97,28 @@ export const NAV_SCRIPT = `(function () {
     }
   });
 
+  // Click (or tap) advances; links, buttons and the notes panel keep their
+  // own behaviour.
+  document.addEventListener("click", function (event) {
+    var target = event.target;
+    if (target && target.closest && target.closest("a, button, .notes-panel")) return;
+    next();
+  });
+
+  // A horizontal swipe moves one slide. 40px filters out taps and jitter.
+  var swipeStartX = null;
+  document.addEventListener("touchstart", function (event) {
+    swipeStartX = event.touches.length === 1 ? event.touches[0].clientX : null;
+  }, { passive: true });
+  document.addEventListener("touchend", function (event) {
+    if (swipeStartX === null) return;
+    var end = event.changedTouches.length > 0 ? event.changedTouches[0].clientX : swipeStartX;
+    var dx = end - swipeStartX;
+    swipeStartX = null;
+    if (Math.abs(dx) < 40) return;
+    if (dx < 0) next(); else prev();
+  });
+
   if (notesClose) notesClose.addEventListener("click", function () { toggleNotes(false); });
   window.addEventListener("hashchange", function () { show(slideFromHash()); });
   show(slideFromHash());
