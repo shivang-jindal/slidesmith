@@ -1,4 +1,4 @@
-import { test } from "node:test";
+﻿import { test } from "node:test";
 import assert from "node:assert/strict";
 import { debounce, watchLoop, type Scheduler } from "../src/watch.ts";
 
@@ -87,12 +87,12 @@ test("watchLoop rebuilds on change and resolves on interrupt", async () => {
   );
 
   assert.ok(onChange !== null);
-  (onChange as () => void)();
+  (onChange as unknown as () => void)();
   scheduler.runAll();
   assert.equal(rebuilds, 1);
   assert.match(logs[0] ?? "", /watching deck\.md/);
 
-  (interrupt as () => void)();
+  (interrupt as unknown as () => void)();
   await loop;
   assert.equal(closed, true);
 });
@@ -123,14 +123,14 @@ test("watchLoop keeps watching when a rebuild fails", async () => {
     { info: () => {}, error: (line) => errors.push(line) },
   );
 
-  (onChange as () => void)();
+  (onChange as unknown as () => void)();
   scheduler.runAll();
   assert.deepEqual(errors, ["deck is empty: deck.md"]);
 
-  (onChange as () => void)();
+  (onChange as unknown as () => void)();
   scheduler.runAll();
   assert.equal(attempts, 2);
 
-  (interrupt as () => void)();
+  (interrupt as unknown as () => void)();
   await loop;
 });

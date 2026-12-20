@@ -1,4 +1,4 @@
-import { test } from "node:test";
+﻿import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -151,9 +151,9 @@ test("build --watch rebuilds once and stops on interrupt", async () => {
   const run = runCli(["build", "talk.md", "--watch"], io);
   await Promise.resolve();
   io.files.set("talk.md", "# One\n---\n# Two");
-  (onChange as () => void)();
+  (onChange as unknown as () => void)();
   for (const timer of timers.splice(0)) timer();
-  (interrupt as () => void)();
+  (interrupt as unknown as () => void)();
   assert.equal(await run, 0);
   assert.match(io.out.join(""), /rebuilt talk\.html \(2 slides\)/);
 });
