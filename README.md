@@ -37,6 +37,7 @@ slidesmith check <deck.md>
 | `--out, -o <file>` | Write somewhere else. `--out -` prints the HTML to stdout. |
 | `--theme <name>` | `dark` (default), `light` or `paper`. |
 | `--accent <#hex>` | Override the accent colour. Accepts `#rgb` or `#rrggbb`. |
+| `--theme-file <json>` | Layer your own CSS over the theme. |
 | `--watch, -w` | Rebuild whenever the deck file changes. |
 | `check <deck.md>` | Validate the deck and report problems with line numbers. |
 | `--help`, `--version` | Usage and version. |
@@ -145,6 +146,27 @@ Exit code is `0` when the deck is clean and `1` when anything is reported.
 ## Themes
 
 `dark`, `light` and `paper` change the palette and, for `paper`, the heading font. `--accent` overrides the accent colour used for rules, bullet markers, links and the progress bar. All fonts are system font stacks - nothing is downloaded.
+
+### Custom theme files
+
+`--theme-file <file.json>` appends your own CSS after the built-in theme:
+
+```json
+{
+  "name": "Acme",
+  "css": ".slide h1 { letter-spacing: 2px; }\n.progress-fill { background: #b45309; }"
+}
+```
+
+- `css` (required) is appended last, so it can override any built-in rule.
+- `name` (optional) labels the block in a CSS comment.
+- Unknown keys, empty CSS and a literal `</style` are rejected with a clear error.
+
+```sh
+slidesmith build talk.md --theme paper --theme-file acme.json
+```
+
+The theme file is read once at startup, so in `--watch` mode restart to pick up theme edits (deck edits rebuild as usual).
 
 ## Escaping
 

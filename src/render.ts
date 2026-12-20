@@ -10,6 +10,10 @@ export interface RenderOptions {
   theme: Theme;
   accent?: string | null;
   title?: string;
+  /** Extra CSS appended after the built-in theme (a custom theme file). */
+  extraCss?: string;
+  /** Label for the extra CSS block, shown as a comment. */
+  extraCssName?: string;
 }
 
 export const NAV_SCRIPT = `(function () {
@@ -439,6 +443,10 @@ export function renderDeck(slides: Slide[], options: RenderOptions): string {
   const accent = options.accent ?? options.theme.accent;
   const slidesHtml = slides.map((slide) => renderSlide(slide, slides.length)).join("\n");
   const counter = slides.length === 0 ? "0 / 0" : `1 / ${slides.length}`;
+  const customCss =
+    options.extraCss === undefined
+      ? ""
+      : `\n/* custom theme${options.extraCssName ? `: ${options.extraCssName.replace(/\*\//g, "")}` : ""} */\n${options.extraCss}\n`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -447,7 +455,7 @@ export function renderDeck(slides: Slide[], options: RenderOptions): string {
 <meta name="generator" content="slidesmith">
 <title>${escapeHtml(title)}</title>
 <style>
-${renderCss(options.theme, accent)}
+${renderCss(options.theme, accent)}${customCss}
 </style>
 </head>
 <body>

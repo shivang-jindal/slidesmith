@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { checkDeck } from "./check.ts";
 import { parseDeck } from "./deck.ts";
 import { renderDeck } from "./render.ts";
+import { parseThemeFile } from "./theme-file.ts";
 import { isThemeName, normalizeAccent, THEMES, THEME_NAMES, type ThemeName } from "./themes.ts";
 import { watchLoop, type Scheduler } from "./watch.ts";
 
@@ -66,6 +67,7 @@ Build options:
   --out, -o <file>    Output file (default: <deck>.html next to the deck; "-" prints to stdout)
   --theme <name>      dark, light or paper (default: dark)
   --accent <#hex>     Accent colour override, e.g. --accent "#ff5500"
+  --theme-file <json> Extra CSS layered over the theme ({ "name": "...", "css": "..." })
   --watch, -w         Rebuild whenever the deck file changes
 
 Deck format:
@@ -98,6 +100,7 @@ interface BuildArgs {
   out: string | null;
   theme: ThemeName;
   accent: string | null;
+  themeFile: string | null;
   watch: boolean;
 }
 
@@ -113,6 +116,7 @@ function parseBuildArgs(args: string[]): Parsed<BuildArgs> {
   let out: string | null = null;
   let theme: ThemeName = "dark";
   let accent: string | null = null;
+  let themeFile: string | null = null;
   let watch = false;
 
   let i = 0;
@@ -125,7 +129,7 @@ function parseBuildArgs(args: string[]): Parsed<BuildArgs> {
       continue;
     }
 
-    const option = /^(--(?:out|theme|accent))(?:=(.*))?$/.exec(arg);
+    const option = /^(--(?:out|theme|accent|theme-file))(?:=(.*))?$/.exec(arg);
     if (option) {
       const flag = option[1] ?? "";
       const inline = option[2] ?? null;
@@ -147,6 +151,8 @@ function parseBuildArgs(args: string[]): Parsed<BuildArgs> {
           return { ok: false, error: `unknown theme "${value}" (choose ${THEME_NAMES.join(", ")})` };
         }
         theme = value;
+      } else if (flag === "--theme-file") {
+        themeFile = value;
       } else {
         const normalized = normalizeAccent(value);
         if (normalized === null) {
@@ -178,7 +184,7 @@ function parseBuildArgs(args: string[]): Parsed<BuildArgs> {
   if (deck === null) {
     return { ok: false, error: "build needs a deck file, e.g. slidesmith build talk.md" };
   }
-  return { ok: true, value: { deck, out, theme, accent, watch } };
+  return { ok: true, value: { deck, out, theme, accent, themeFile, watch } };
 }
 
 function message(error: unknown): string {
@@ -199,7 +205,7 @@ async function runBuild(args: string[], io: CliIO): Promise<number> {
     io.stderr(`slidesmith: ${parsed.error}\n`);
     return 2;
   }
-  const { deck, out, theme, accent, watch } = parsed.value;
+  const { deck, out, theme, accent, themeFile, watch } = parsed.value;
   if (!io.exists(deck)) {
     io.stderr(`slidesmith: cannot read ${deck}: file not found\n`);
     return 1;
@@ -210,12 +216,29 @@ async function runBuild(args: string[], io: CliIO): Promise<number> {
     return 2;
   }
 
+  let extraCss: string | undefined;
+  let extraCssName: string | undefined;
+  if (themeFile !== null) {
+    if (!io.exists(themeFile)) {
+      io.stderr(`slidesmith: cannot read ${themeFile}: file not found\n`);
+      return 1;
+    }
+    try {
+      const custom = parseThemeFile(io.readFile(themeFile), themeFile);
+      extraCss = custom.css;
+      extraCssName = custom.name;
+    } catch (error) {
+      io.stderr(`slidesmith: ${message(error)}\n`);
+      return 2;
+    }
+  }
+
   const rebuild = (): number => {
     const slides = parseDeck(io.readFile(deck));
     if (slides.length === 0) {
       throw new Error(`deck is empty: ${deck}`);
     }
-    const html = renderDeck(slides, { theme: THEMES[theme], accent });
+    const html = renderDeck(slides, { theme: THEMES[theme], accent, extraCss, extraCssName });
     if (outPath === "-") {
       io.stdout(html);
     } else {
